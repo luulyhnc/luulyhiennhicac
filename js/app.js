@@ -425,8 +425,18 @@ async function fetchStories(forceRefresh) {
     const extraRes = await fetch("data/ancient-school-2026.json?_=" + Date.now(), { cache: 'no-store' });
     if (extraRes.ok) extraStories = await extraRes.json();
   } catch (e) { console.warn("Supplementary stories unavailable:", e); }
+  let awakenedStories = [];
+  try {
+    const awakenedRes = await fetch("data/awakened-heroines-2026.json?_=" + Date.now(), { cache: 'no-store' });
+    if (awakenedRes.ok) awakenedStories = await awakenedRes.json();
+  } catch (e) { console.warn("Awakened heroines stories unavailable:", e); }
   const ids = new Set(mainStories.map(s => s.id));
-  _storiesCache = [...extraStories.filter(s => !ids.has(s.id)), ...mainStories];
+  const supplements = [...awakenedStories, ...extraStories].filter(s => {
+    if (ids.has(s.id)) return false;
+    ids.add(s.id);
+    return true;
+  });
+  _storiesCache = [...supplements, ...mainStories];
   return _storiesCache;
 }
 
